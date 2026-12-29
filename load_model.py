@@ -1,7 +1,7 @@
 """Load one of the five SegFormer-B2 versions and find the nuclei in an image.
 
     from load_model import load_model, predict
-    model = load_model("V4_best_model.pt")
+    model = load_model("models/V4_best_model.zip")
     probability = predict(model, image, version="V4")   # image: 512x512x3, RGB, 0-255
 
 The result is a 512x512 map: the probability that each pixel is a nucleus.
@@ -9,7 +9,9 @@ To get separate nuclei, give it to the team's watershed with that version's sett
 
     foreground_to_instances(probability, **VERSIONS["V4"]["decoder"])
 """
+import io
 import re
+import zipfile
 
 import torch
 import torch.nn.functional as F
@@ -51,10 +53,15 @@ def old_name(name):
 
 
 def load_model(path):
+    """path: the .zip from the models folder, or the .pt file inside it."""
+    source = path
+    if str(path).endswith(".zip"):
+        with zipfile.ZipFile(path) as file:
+            source = io.BytesIO(file.read(next(n for n in file.namelist() if n.endswith(".pt"))))
     model = SegformerForSemanticSegmentation(SegformerConfig(
         depths=[3, 4, 6, 3], hidden_sizes=[64, 128, 320, 512], decoder_hidden_size=768, num_labels=2,
     ))
-    weights = torch.load(path, map_location="cpu", weights_only=True)
+    weights = torch.load(source, map_location="cpu", weights_only=True)
     names = {old_name(name): name for name in model.state_dict()}
     weights = {names[old_name(name)]: value for name, value in weights.items()}
     model.load_state_dict(weights)      # stops if anything is missing

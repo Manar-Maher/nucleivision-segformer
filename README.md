@@ -4,15 +4,15 @@ Five trained versions of one model (SegFormer with the `nvidia/mit-b2` encoder) 
 
 **V4 is the final version**, because it has the best validation PQ.
 
-The model files are on the [Releases](https://github.com/Manar-Maher/nucleivision-segformer/releases) page, because each one (about 110 MB) is over GitHub's 100 MiB limit for normal files.
+The models are in the `models` folder. Each one is a `.zip` with the original `best_model.pt` inside, because the `.pt` (about 110 MB) is over GitHub's 100 MiB limit. V4 is there now, and V1, V2, V3 and V5 will be added.
 
 | Version | File | Image size | Gap weight | Stain colors | Best epoch |
 |---|---|---|---|---|---|
-| V1 | `V1_best_model.pt` | 512 | none | no | 42 |
-| V2 | `V2_best_model.pt` | 512 | 2 | no | 42 |
-| V3 | `V3_best_model.pt` | 512 | 3 | no | 34 |
-| **V4** | `V4_best_model.pt` | 768 | 2 | no | 37 |
-| V5 | `V5_best_model.pt` | 768 | 2 | yes | 25 |
+| V1 | `V1_best_model.zip` | 512 | none | no | 42 |
+| V2 | `V2_best_model.zip` | 512 | 2 | no | 42 |
+| V3 | `V3_best_model.zip` | 512 | 3 | no | 34 |
+| **V4** | `V4_best_model.zip` | 768 | 2 | no | 37 |
+| V5 | `V5_best_model.zip` | 768 | 2 | yes | 25 |
 
 - **Gap weight:** extra weight in the loss on the background between two close nuclei.
 - **Stain colors:** random changes to the stain colors of the training images.
@@ -32,12 +32,12 @@ Each version was trained once, so small differences between them may be chance.
 
 ## Use a model
 
-Download a `.pt` file from Releases, put it beside `load_model.py`, then:
+Clone or download this repository, then run this from its folder:
 
 ```python
 from load_model import load_model, predict
 
-model = load_model("V4_best_model.pt")
+model = load_model("models/V4_best_model.zip")
 probability = predict(model, image, version="V4")  # image: 512x512x3, RGB, 0-255
 ```
 
